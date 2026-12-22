@@ -1,0 +1,37 @@
+CREATE DATABASE WoodenNewsletter;
+GO
+USE WoodenNewsletter;
+GO
+
+CREATE TABLE Subscribers (
+    Id INT IDENTITY PRIMARY KEY,
+    FirstName NVARCHAR(100) NOT NULL,
+    LastName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(320) NOT NULL UNIQUE,
+    IsActive BIT NOT NULL DEFAULT 0,
+    HasConsented BIT NOT NULL DEFAULT 0,
+    CreatedUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    UnsubscribedUtc DATETIME2 NULL
+);
+
+CREATE TABLE Newsletters (
+    Id INT IDENTITY PRIMARY KEY,
+    Title NVARCHAR(200) NOT NULL,
+    Subject NVARCHAR(250) NOT NULL,
+    HtmlContent NVARCHAR(MAX) NOT NULL,
+    Status INT NOT NULL DEFAULT 0,
+    CreatedUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    PublishedUtc DATETIME2 NULL
+);
+
+CREATE TABLE DeliveryRecords (
+    Id INT IDENTITY PRIMARY KEY,
+    NewsletterId INT NOT NULL REFERENCES Newsletters(Id),
+    SubscriberId INT NOT NULL REFERENCES Subscribers(Id),
+    RecipientEmail NVARCHAR(320) NOT NULL,
+    Status INT NOT NULL DEFAULT 0,
+    CreatedUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CompletedUtc DATETIME2 NULL,
+    Error NVARCHAR(2000) NULL,
+    CONSTRAINT UQ_Delivery_Newsletter_Subscriber UNIQUE (NewsletterId, SubscriberId)
+);

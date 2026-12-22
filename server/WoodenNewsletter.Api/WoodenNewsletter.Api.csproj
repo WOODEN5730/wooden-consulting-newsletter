@@ -1,0 +1,32 @@
+﻿
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>44138188-f5d3-4f4a-9e0a-d998d3d13b25</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.1.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.94.0" />
+
+    <PackageReference Include="Microsoft.Identity.Web" Version="4.19.0" />
+
+    <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
+
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+
+  </ItemGroup>
+
+</Project>
