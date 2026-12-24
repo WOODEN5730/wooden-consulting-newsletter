@@ -1,15 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using System.Net;
-
+using Microsoft.Extensions.Options;
 using WoodenNewsletter.Api.Data;
 using WoodenNewsletter.Api.Events;
 using WoodenNewsletter.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ==========================================
-// 1. DATABASE CONFIGURATION
-// ==========================================
+// --------------------------------------------------
+// Database
+// --------------------------------------------------
 
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
@@ -19,24 +18,23 @@ var connectionString =
 builder.Services.AddDbContext<NewsletterDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// ==========================================
-// 2. CONTROLLERS AND SWAGGER
-// ==========================================
+// --------------------------------------------------
+// Controllers, Swagger, and Authorization
+// --------------------------------------------------
 
 builder.Services.AddControllers();
+builder.Services.AddAuthorization();
 
 builder.Services.AddEndpointsApiExplorer();
-
 builder.Services.AddSwaggerGen();
 
-// ==========================================
-// 3. NEWSLETTER SERVICES
-// ==========================================
+// --------------------------------------------------
+// Newsletter services and events
+// --------------------------------------------------
 
 builder.Services.AddSingleton<DeliveryQueue>();
 
 builder.Services.AddScoped<NewsletterService>();
-
 builder.Services.AddScoped<SubscriberService>();
 
 builder.Services.AddScoped<NewsletterPublishedHandler>();
@@ -45,55 +43,40 @@ builder.Services.AddScoped<
     INewsletterEventDispatcher,
     NewsletterEventDispatcher>();
 
-// ==========================================
-// 4. EMAIL SETTINGS
-// ==========================================
+// --------------------------------------------------
+// Email configuration
+// --------------------------------------------------
 
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 
-// ==========================================
-// 5. MICROSOFT GRAPH SERVICES
-// ==========================================
-
-// Microsoft account OAuth token service
 builder.Services.AddSingleton<OutlookTokenService>();
 
-// Microsoft Graph email sender
-builder.Services.AddHttpClient<GraphEmailSender>();
-
-// Development email sender
+builder.Services.AddScoped<SmtpEmailSender>();
 builder.Services.AddScoped<DevelopmentEmailSender>();
 
-// Existing email service
-builder.Services.AddScoped<IEmailService, EmailService>();
-
-// ==========================================
-// 6. SELECT EMAIL SENDER
-// ==========================================
-
-var enableSending = builder.Configuration
-    .GetValue<bool>("EmailSettings:EnableSending");
-
-builder.Services.AddScoped<IEmailSender>(provider =>
+builder.Services.AddScoped<IEmailSender>(serviceProvider =>
 {
-    if (enableSending)
-    {
-        return provider.GetRequiredService<GraphEmailSender>();
-    }
+    var settings = serviceProvider
+        .GetRequiredService<IOptions<EmailSettings>>()
+        .Value;
 
-    return provider.GetRequiredService<DevelopmentEmailSender>();
+    return settings.EnableSending
+        ? serviceProvider.GetRequiredService<SmtpEmailSender>()
+        : serviceProvider.GetRequiredService<DevelopmentEmailSender>();
 });
 
-// ==========================================
-// 7. BACKGROUND DELIVERY WORKER
-// ==========================================
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+// --------------------------------------------------
+// Background delivery worker
+// --------------------------------------------------
 
 builder.Services.AddHostedService<DeliveryWorker>();
 
-// ==========================================
-// 8. CORS CONFIGURATION
-// ==========================================
+// --------------------------------------------------
+// CORS - React frontend
+// --------------------------------------------------
 
 builder.Services.AddCors(options =>
 {
@@ -101,192 +84,215 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "http://localhost:5000",
-                "http://localhost:5173")
+                "http://localhost:5173",
+                "http://localhost:5000")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
-// ==========================================
-// 9. BUILD APPLICATION
-// ==========================================
+// --------------------------------------------------
+// Build application
+// --------------------------------------------------
 
 var app = builder.Build();
 
-// ==========================================
-// 10. SWAGGER
-// ==========================================
+// --------------------------------------------------
+// Development-only endpoints
+// --------------------------------------------------
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-
     app.UseSwaggerUI();
+
+    // --------------------------------------------------
+    // Development email test
+    // Uses the configured IEmailSender.
+    // --------------------------------------------------
+
+    app.MapPost("/api/email/test", async (
+        HttpContext context,
+        IEmailSender emailSender,
+        ILogger<Program> logger,
+        CancellationToken cancellationToken) =>
+    {
+        var remoteIp = context.Connection.RemoteIpAddress;
+
+        if (remoteIp is null ||
+            !System.Net.IPAddress.IsLoopback(remoteIp))
+        {
+            return Results.Forbid();
+        }
+
+        const string recipient =
+            "MichaelWooden@WoodenConsulting131.onmicrosoft.com";
+
+        try
+        {
+            await emailSender.SendAsync(
+                recipient,
+                "Wooden Consulting Newsletter Test",
+                """
+                <h2>Wooden Consulting</h2>
+                <p>Your newsletter email service test was successful.</p>
+                """,
+                cancellationToken);
+
+            return Results.Ok(new
+            {
+                Success = true,
+                Message = "Email test completed.",
+                Recipient = recipient
+            });
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            return Results.StatusCode(499);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "Email test failed for {Recipient}",
+                recipient);
+
+            return Results.Problem(
+                title: "Email test failed",
+                detail: "Check the API logs for the underlying error.",
+                statusCode: StatusCodes.Status500InternalServerError);
+        }
+    });
+
+    // --------------------------------------------------
+    // Microsoft Entra application token test
+    // Does NOT send an email.
+    // --------------------------------------------------
+
+    app.MapGet("/api/email/token-test", async (
+        HttpContext context,
+        OutlookTokenService tokenService,
+        ILogger<Program> logger,
+        CancellationToken cancellationToken) =>
+    {
+        var remoteIp = context.Connection.RemoteIpAddress;
+
+        if (remoteIp is null ||
+            !System.Net.IPAddress.IsLoopback(remoteIp))
+        {
+            return Results.Forbid();
+        }
+
+        try
+        {
+            var accessToken =
+                await tokenService.GetAccessTokenAsync(
+                    cancellationToken);
+
+            return Results.Ok(new
+            {
+                Success = !string.IsNullOrWhiteSpace(accessToken),
+                Message =
+                    "Microsoft Entra application token acquired successfully."
+            });
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            return Results.StatusCode(499);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "Microsoft Entra token acquisition failed.");
+
+            return Results.Problem(
+                title: "Token acquisition failed",
+                detail: "Check the API logs for the underlying error.",
+                statusCode: StatusCodes.Status500InternalServerError);
+        }
+    });
+
+    // --------------------------------------------------
+    // Microsoft 365 SMTP test
+    // Uses SmtpEmailSender directly.
+    // Does NOT enable SMTP for DeliveryWorker.
+    // --------------------------------------------------
+
+    app.MapPost("/api/email/smtp-test", async (
+        HttpContext context,
+        SmtpEmailSender smtpSender,
+        ILogger<Program> logger,
+        CancellationToken cancellationToken) =>
+    {
+        var remoteIp = context.Connection.RemoteIpAddress;
+
+        if (remoteIp is null ||
+            !System.Net.IPAddress.IsLoopback(remoteIp))
+        {
+            return Results.Forbid();
+        }
+
+        const string testRecipient =
+            "MichaelWooden@WoodenConsulting131.onmicrosoft.com";
+
+        try
+        {
+            await smtpSender.SendAsync(
+                testRecipient,
+                "Wooden Consulting SMTP Test",
+                """
+                <html>
+                    <body>
+                        <h2>SMTP Test Successful</h2>
+                        <p>
+                            Your Wooden Consulting Newsletter
+                            application successfully submitted
+                            a test email through Microsoft 365 SMTP.
+                        </p>
+                    </body>
+                </html>
+                """,
+                cancellationToken);
+
+            return Results.Ok(new
+            {
+                Success = true,
+                Message = "SMTP test email submitted successfully.",
+                Recipient = testRecipient
+            });
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            return Results.StatusCode(499);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "Microsoft 365 SMTP test failed.");
+
+            return Results.Problem(
+                title: "SMTP test failed",
+                detail: "Check the API console logs for the underlying error.",
+                statusCode: StatusCodes.Status500InternalServerError);
+        }
+    });
 }
 
-// ==========================================
-// 11. MIDDLEWARE
-// ==========================================
+// --------------------------------------------------
+// HTTP pipeline
+// --------------------------------------------------
 
 app.UseHttpsRedirection();
 
-app.UseRouting();
-
 app.UseCors("ReactClient");
 
-// ==========================================
-// 12. DEVELOPMENT MICROSOFT SIGN-IN
-// ==========================================
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapPost(
-        "/api/auth/microsoft/signin",
-        async (
-            HttpContext context,
-            OutlookTokenService tokenService,
-            ILogger<Program> logger,
-            CancellationToken ct) =>
-        {
-            // Only allow requests from localhost
-            var remoteIp =
-                context.Connection.RemoteIpAddress;
-
-            if (remoteIp is null ||
-                !IPAddress.IsLoopback(remoteIp))
-            {
-                return Results.StatusCode(
-                    StatusCodes.Status403Forbidden);
-            }
-
-            try
-            {
-                // Authenticate personal Microsoft account
-                string account =
-                    await tokenService.SignInAsync(ct);
-
-                logger.LogInformation(
-                    "Microsoft account authentication successful.");
-
-                return Results.Ok(new
-                {
-                    success = true,
-                    message =
-                        "Microsoft authentication successful.",
-                    account
-                });
-            }
-            catch (OperationCanceledException)
-                when (ct.IsCancellationRequested)
-            {
-                logger.LogInformation(
-                    "Microsoft authentication request canceled.");
-
-                return Results.StatusCode(499);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(
-                    ex,
-                    "Microsoft authentication failed.");
-
-                return Results.Problem(
-                    title: "Microsoft authentication failed",
-                    detail:
-                        "Check the server logs for details.",
-                    statusCode: 500);
-            }
-        });
-}
-
-// ==========================================
-// 13. DEVELOPMENT MICROSOFT GRAPH EMAIL TEST
-// ==========================================
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapPost(
-        "/api/email/test",
-        async (
-            HttpContext context,
-            IEmailSender emailSender,
-            ILogger<Program> logger,
-            CancellationToken ct) =>
-        {
-            // Only allow local requests
-            var remoteIp = context.Connection.RemoteIpAddress;
-
-            if (remoteIp is null ||
-                !IPAddress.IsLoopback(remoteIp))
-            {
-                return Results.StatusCode(
-                    StatusCodes.Status403Forbidden);
-            }
-
-            try
-            {
-                // Send a test email to the authenticated MSN account
-                string recipient = "wooden5730@msn.com";
-
-                string subject =
-                    "Wooden Newsletter - Microsoft Graph Test";
-
-                string html = """
-                    <html>
-                    <body>
-                        <h2>Wooden Newsletter</h2>
-                        <p>Microsoft Graph email test.</p>
-                        <p>Your ASP.NET Core email integration is working
-                        if this message arrives successfully.</p>
-                    </body>
-                    </html>
-                    """;
-
-                await emailSender.SendAsync(
-                    recipient,
-                    subject,
-                    html,
-                    ct);
-
-                logger.LogInformation(
-                    "Microsoft Graph test email submitted.");
-
-                return Results.Ok(new
-                {
-                    success = true,
-                    message = "Test email submitted to Microsoft Graph.",
-                    recipient
-                });
-            }
-            catch (OperationCanceledException)
-                when (ct.IsCancellationRequested)
-            {
-                return Results.StatusCode(499);
-            }
-            catch (Exception ex)
-{
-    logger.LogError(
-        ex,
-        "Microsoft Graph test email failed.");
-
-    return Results.Problem(
-        title: "Test email failed",
-        detail: "Check the server logs for details.",
-        statusCode: StatusCodes.Status500InternalServerError);
-}
-        });
-}
-
-// ==========================================
-// 13. CONTROLLERS
-// ==========================================
-
+app.UseAuthorization();
 
 app.MapControllers();
 
-// ==========================================
-// 14. START APPLICATION
-// ==========================================
-
-app.Run() ;
+app.Run();

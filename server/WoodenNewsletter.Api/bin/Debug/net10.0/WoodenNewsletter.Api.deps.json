@@ -8,7 +8,7 @@
     ".NETCoreApp,Version=v10.0": {
       "WoodenNewsletter.Api/1.0.0": {
         "dependencies": {
-          "MailKit": "5.1.1",
+          "MailKit": "5.2.0",
           "Microsoft.EntityFrameworkCore.Design": "10.0.16",
           "Microsoft.EntityFrameworkCore.SqlServer": "10.0.16",
           "Microsoft.Identity.Client": "4.94.0",
@@ -76,14 +76,14 @@
           }
         }
       },
-      "MailKit/5.1.1": {
+      "MailKit/5.2.0": {
         "dependencies": {
-          "MimeKit.Core": "5.1.1"
+          "MimeKit.Core": "5.2.0"
         },
         "runtime": {
           "lib/net10.0/MailKit.dll": {
-            "assemblyVersion": "5.1.0.0",
-            "fileVersion": "5.1.1.0"
+            "assemblyVersion": "5.2.0.0",
+            "fileVersion": "5.2.0.0"
           }
         }
       },
@@ -852,11 +852,11 @@
           }
         }
       },
-      "MimeKit.Core/5.1.1": {
+      "MimeKit.Core/5.2.0": {
         "runtime": {
           "lib/net10.0/MimeKit.Core.dll": {
-            "assemblyVersion": "5.1.0.0",
-            "fileVersion": "5.1.1.0"
+            "assemblyVersion": "5.2.0.0",
+            "fileVersion": "5.2.0.0"
           }
         }
       },
@@ -1077,12 +1077,12 @@
       "path": "humanizer.core/2.14.1",
       "hashPath": "humanizer.core.2.14.1.nupkg.sha512"
     },
-    "MailKit/5.1.1": {
+    "MailKit/5.2.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-vcOmgTo5AFVOWpUt356YU+eUcg7s+3xecSgMDegLJaXeQ8L68QWxQFAS+kPNvDZddMjoGhWuWSPxlGDCDLsNrg==",
-      "path": "mailkit/5.1.1",
-      "hashPath": "mailkit.5.1.1.nupkg.sha512"
+      "sha512": "sha512-Ppqoq2BKkwwDDQJgsNmNRmr+qkDH6WSG8T3HrjX+qhkIzbohpHak0idVT/aF1L8VFhnMHOGIMAfxh9/2acxteg==",
+      "path": "mailkit/5.2.0",
+      "hashPath": "mailkit.5.2.0.nupkg.sha512"
     },
     "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.13": {
       "type": "package",
@@ -1364,12 +1364,12 @@
       "path": "microsoft.visualstudio.solutionpersistence/1.0.52",
       "hashPath": "microsoft.visualstudio.solutionpersistence.1.0.52.nupkg.sha512"
     },
-    "MimeKit.Core/5.1.1": {
+    "MimeKit.Core/5.2.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-qxMi1kECCCG07Z/Yogvc1TXRNTJvpDhV2j4blHmpm4Ddjsacj6iKqb6WopMBf14zOCpCjPWDi0GciAp8MCj9tw==",
-      "path": "mimekit.core/5.1.1",
-      "hashPath": "mimekit.core.5.1.1.nupkg.sha512"
+      "sha512": "sha512-70fuALKkNl9z/fpuRfIv7EkCsE27c649E0crdYlRiTBQiI5r/m55gDgoXMzi8XRO88s5D+6LOVsXoPkeODWvaQ==",
+      "path": "mimekit.core/5.2.0",
+      "hashPath": "mimekit.core.5.2.0.nupkg.sha512"
     },
     "Mono.TextTemplating/3.0.0": {
       "type": "package",

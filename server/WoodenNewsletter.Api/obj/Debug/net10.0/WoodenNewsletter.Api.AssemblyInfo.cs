@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WoodenNewsletter.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0000029ae37efda0f422b7547ee245f45af6fa18")]
 [assembly: System.Reflection.AssemblyProductAttribute("WoodenNewsletter.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WoodenNewsletter.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

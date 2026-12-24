@@ -83,10 +83,10 @@
           }
         }
       },
-      "MailKit/5.1.1": {
+      "MailKit/5.2.0": {
         "type": "package",
         "dependencies": {
-          "MimeKit.Core": "5.1.1"
+          "MimeKit.Core": "5.2.0"
         },
         "compile": {
           "lib/net10.0/MailKit.dll": {
@@ -1098,7 +1098,7 @@
           }
         }
       },
-      "MimeKit.Core/5.1.1": {
+      "MimeKit.Core/5.2.0": {
         "type": "package",
         "compile": {
           "lib/net10.0/MimeKit.Core.dll": {
@@ -1530,10 +1530,10 @@
         "logo.png"
       ]
     },
-    "MailKit/5.1.1": {
-      "sha512": "vcOmgTo5AFVOWpUt356YU+eUcg7s+3xecSgMDegLJaXeQ8L68QWxQFAS+kPNvDZddMjoGhWuWSPxlGDCDLsNrg==",
+    "MailKit/5.2.0": {
+      "sha512": "Ppqoq2BKkwwDDQJgsNmNRmr+qkDH6WSG8T3HrjX+qhkIzbohpHak0idVT/aF1L8VFhnMHOGIMAfxh9/2acxteg==",
       "type": "package",
-      "path": "mailkit/5.1.1",
+      "path": "mailkit/5.2.0",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -1567,7 +1567,7 @@
         "lib/netstandard2.1/MailKit.dll.config",
         "lib/netstandard2.1/MailKit.pdb",
         "lib/netstandard2.1/MailKit.xml",
-        "mailkit.5.1.1.nupkg.sha512",
+        "mailkit.5.2.0.nupkg.sha512",
         "mailkit.nuspec"
       ]
     },
@@ -3715,10 +3715,10 @@
         "microsoft.visualstudio.solutionpersistence.nuspec"
       ]
     },
-    "MimeKit.Core/5.1.1": {
-      "sha512": "qxMi1kECCCG07Z/Yogvc1TXRNTJvpDhV2j4blHmpm4Ddjsacj6iKqb6WopMBf14zOCpCjPWDi0GciAp8MCj9tw==",
+    "MimeKit.Core/5.2.0": {
+      "sha512": "70fuALKkNl9z/fpuRfIv7EkCsE27c649E0crdYlRiTBQiI5r/m55gDgoXMzi8XRO88s5D+6LOVsXoPkeODWvaQ==",
       "type": "package",
-      "path": "mimekit.core/5.1.1",
+      "path": "mimekit.core/5.2.0",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -3749,7 +3749,7 @@
         "lib/netstandard2.1/MimeKit.Core.dll.config",
         "lib/netstandard2.1/MimeKit.Core.pdb",
         "lib/netstandard2.1/MimeKit.Core.xml",
-        "mimekit.core.5.1.1.nupkg.sha512",
+        "mimekit.core.5.2.0.nupkg.sha512",
         "mimekit.core.nuspec"
       ]
     },
@@ -4232,7 +4232,7 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
-      "MailKit >= 5.1.1",
+      "MailKit >= 5.2.0",
       "Microsoft.EntityFrameworkCore.Design >= 10.0.16",
       "Microsoft.EntityFrameworkCore.SqlServer >= 10.0.16",
       "Microsoft.Identity.Client >= 4.94.0",
@@ -4248,11 +4248,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\WOODE\\wc\\wooden-consulting-newsletter\\server\\WoodenNewsletter.Api\\WoodenNewsletter.Api.csproj",
+      "projectUniqueName": "C:\\Users\\WOODE\\news-letter\\wooden-consulting-newsletter\\server\\WoodenNewsletter.Api\\WoodenNewsletter.Api.csproj",
       "projectName": "WoodenNewsletter.Api",
-      "projectPath": "C:\\Users\\WOODE\\wc\\wooden-consulting-newsletter\\server\\WoodenNewsletter.Api\\WoodenNewsletter.Api.csproj",
+      "projectPath": "C:\\Users\\WOODE\\news-letter\\wooden-consulting-newsletter\\server\\WoodenNewsletter.Api\\WoodenNewsletter.Api.csproj",
       "packagesPath": "C:\\Users\\WOODE\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\WOODE\\wc\\wooden-consulting-newsletter\\server\\WoodenNewsletter.Api\\obj\\",
+      "outputPath": "C:\\Users\\WOODE\\news-letter\\wooden-consulting-newsletter\\server\\WoodenNewsletter.Api\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\WOODE\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -4289,7 +4289,7 @@
         "dependencies": {
           "MailKit": {
             "target": "Package",
-            "version": "[5.1.1, )"
+            "version": "[5.2.0, )"
           },
           "Microsoft.EntityFrameworkCore.Design": {
             "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
