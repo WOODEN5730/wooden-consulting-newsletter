@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WoodenNewsletter.Api.Data;
@@ -29,6 +30,11 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // --------------------------------------------------
+// Test Sender
+// 
+builder.Services.AddSingleton<RetryTestEmailSender>();
+
+// --------------------------------------------------
 // Newsletter services and events
 // --------------------------------------------------
 
@@ -47,24 +53,75 @@ builder.Services.AddScoped<
 // Email configuration
 // --------------------------------------------------
 
-builder.Services.Configure<EmailSettings>(
-    builder.Configuration.GetSection("EmailSettings"));
+builder.Services
+    .AddOptions<EmailSettings>()
+    .Bind(builder.Configuration.GetSection("EmailSettings"))
+    .Validate(
+        settings =>
+            settings.UseOAuth2 &&
+            !string.IsNullOrWhiteSpace(settings.ClientId) &&
+            !string.IsNullOrWhiteSpace(settings.TenantId) &&
+            !string.IsNullOrWhiteSpace(settings.ClientSecret),
+        "Microsoft Entra OAuth2 configuration is incomplete.")
+    .Validate(
+        settings =>
+            !string.IsNullOrWhiteSpace(settings.Host) &&
+            !string.IsNullOrWhiteSpace(settings.Username) &&
+            !string.IsNullOrWhiteSpace(settings.FromEmail) &&
+            settings.Port > 0,
+        "SMTP configuration is incomplete.")
+    .ValidateOnStart();
+
+// --------------------------------------------------
+// Microsoft Entra OAuth and SMTP services
+// --------------------------------------------------
 
 builder.Services.AddSingleton<OutlookTokenService>();
 
 builder.Services.AddScoped<SmtpEmailSender>();
 builder.Services.AddScoped<DevelopmentEmailSender>();
 
+// Select email sender based on EnableSending.
 builder.Services.AddScoped<IEmailSender>(serviceProvider =>
 {
     var settings = serviceProvider
         .GetRequiredService<IOptions<EmailSettings>>()
         .Value;
 
+    var configuration = serviceProvider
+        .GetRequiredService<IConfiguration>();
+
+    var environment = serviceProvider
+        .GetRequiredService<IWebHostEnvironment>();
+
+    var useAlwaysFailSender =
+        environment.IsDevelopment() &&
+        configuration.GetValue<bool>(
+            "EmailSettings:UseAlwaysFailSender");
+
+    var useRetryTestSender =
+        environment.IsDevelopment() &&
+        configuration.GetValue<bool>(
+            "EmailSettings:UseRetryTestSender");
+
+    if (useAlwaysFailSender)
+    {
+        return serviceProvider
+            .GetRequiredService<AlwaysFailEmailSender>();
+    }
+
+    if (useRetryTestSender)
+    {
+        return serviceProvider
+            .GetRequiredService<RetryTestEmailSender>();
+    }
+
     return settings.EnableSending
         ? serviceProvider.GetRequiredService<SmtpEmailSender>()
         : serviceProvider.GetRequiredService<DevelopmentEmailSender>();
 });
+
+builder.Services.AddSingleton<AlwaysFailEmailSender>();
 
 builder.Services.AddScoped<IEmailService, EmailService>();
 
@@ -218,7 +275,7 @@ if (app.Environment.IsDevelopment())
     // --------------------------------------------------
     // Microsoft 365 SMTP test
     // Uses SmtpEmailSender directly.
-    // Does NOT enable SMTP for DeliveryWorker.
+    // Does NOT change DeliveryWorker configuration.
     // --------------------------------------------------
 
     app.MapPost("/api/email/smtp-test", async (
